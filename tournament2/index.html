@@ -41,19 +41,62 @@ const headlines={
 'Tekna Blockade':'Highest survival rate. Including 197 damage from flak brings its total to 927 and puts it eighth in damage per point (3.20). Six of eleven appearances came alongside three hounders in one player’s list. Outside that list it went 2–3. HP absorbed, space control and deterrence have different values from damage output.'}
 let chosen='hounder',lens=0
 function aircraft(){
- V.innerHTML=panel('<div class="barline"><div><div class="label">01 / Aircraft</div><h2>What did each aircraft deliver?</h2></div><label>Compare &nbsp;<select id="lens">'+opt(['Combat output','Picking and winning','Timing and reliability','Player sensitivity'],lens)+'</select></label></div><p id="subtitle"></p>'+box('rank')+note('Select a ship ID for its player breakdown. Select any heading to sort. <span class="warn">◇</span> marks fewer than five players.')+'<div id="detail" class="detail"></div>')+
+ V.innerHTML=panel('<div class="barline"><div><div class="label">01 / Aircraft</div><h2>What did each aircraft deliver?</h2></div><label>Compare &nbsp;<select id="lens">'+opt(['Combat output','Picking and winning','Timing and reliability','Player sensitivity','Point efficiency'],lens)+'</select></label></div><p id="subtitle"></p>'+box('rank')+note('Select a ship ID for its player breakdown. Select any heading to sort. <span class="warn">◇</span> marks fewer than five players.')+'<div id="detail" class="detail"></div>')+
  grid(card('A strong result for hounder','Its teams went <b>13–6</b>. Damage per point stayed between <b>3.69 and 3.90</b> after removing any one user’s copies. The team record varied more, from 55% to 75% wins.'),card('The warlord sample is small','<b>4.31 damage per point</b> led the field. The eight appearances came from just two players. Both also used other aircraft in every game.'),card('A difficult trade for buzzard','It did <b>77% of its damage by turn 10</b> and lost all 13 aircraft. For comparison, hounder dealt 28% by then and lost just two of 40 by that point.'))
  $('lens').onchange=()=>{lens=+$('lens').value;rank()};rank()
 }
+const efficiency={
+  "warlord": {
+    "points_damaged_pp": 0.995333895839479,
+    "points_destroyed_pp": 0.9709406365055175
+  },
+  "hounder": {
+    "points_damaged_pp": 0.918187814938558,
+    "points_destroyed_pp": 0.8615833001926829
+  },
+  "vampyr_a": {
+    "points_damaged_pp": 0.8862272508790938,
+    "points_destroyed_pp": 0.7488400271796931
+  },
+  "Diamondback": {
+    "points_damaged_pp": 0.7938606656749392,
+    "points_destroyed_pp": 0.6626985964419922
+  },
+  "baracuda": {
+    "points_damaged_pp": 0.7804938478618876,
+    "points_destroyed_pp": 0.6196984692850445
+  },
+  "gnat": {
+    "points_damaged_pp": 0.779039053208864,
+    "points_destroyed_pp": 0.661870570762212
+  },
+  "screamer": {
+    "points_damaged_pp": 0.7579445957093016,
+    "points_destroyed_pp": 0.5543461421864783
+  },
+  "Tekna Blockade": {
+    "points_damaged_pp": 0.73859934053568,
+    "points_destroyed_pp": 0.6156256009885139
+  },
+  "baracuda plus plus plus": {
+    "points_damaged_pp": 0.6773398975762523,
+    "points_destroyed_pp": 0.41931106104147353
+  },
+  "buzzard": {
+    "points_damaged_pp": 0.6481722303461434,
+    "points_destroyed_pp": 0.3604206904206904
+  }
+}
 function rank(){
- const rows=D.aircraft.map(r=>({...r,non:r.nonmirror_wins*100/r.nonmirror_games}))
+ const rows=D.aircraft.map(r=>({...r,...efficiency[r.ship_id],non:r.nonmirror_wins*100/r.nonmirror_games}))
  const id=col('ship_id','Ship ID',r=>'<button data-id="'+esc(r.ship_id)+'">'+esc(r.ship_id)+'</button>'+(r.players<5?' <span class="warn">◇</span>':''),true)
  const n=col('appearances','Copies'),users=col('players','Players'),wl=col('wins','Team W–L',record),win=pc('win_pct','Win'),eff=bar('dpp','Dmg / pt',4.5,2,''),net=col('net_pp','Net / pt',r=>sign(r.net_pp))
  const views=[
  ['dpp','Each copy contributes its own damage divided by final cost. Team records count each side once per game.',[id,users,n,wl,win,num('cost','Cost',1),num('damage','Dealt',1),num('received','Taken',1),eff,net,num('kills','Kills'),pc('survival_pct','Alive')]],
  ['pick_pct','Picks count distinct lists per username. The last two columns exclude games where both teams brought the aircraft.',[id,users,col('lists','Lists'),bar('pick_pct','Pick rate'),n,pc('copy_win_pct','Copy win'),wl,win,col('nonmirror_wins','One side W–L',r=>rec(r.nonmirror_wins,r.nonmirror_games)),pc('non','One side win')]],
  ['by10_pct','Timing shows the share of all damage credited by turn 10. Zero and early loss rates divide by all copies.',[id,n,num('damage','Mean dmg',1),num('median','Median',1),pc('zero_pct','Zero dmg'),bar('by10_pct','Dmg by T10'),num('early_dpp','Dmg / pt by T10'),pc('dead10_pct','Lost by T10'),pc('survival_pct','Alive'),pc('overkill_pct','Overkill')]],
- ['players','Each range removes one user at a time from that aircraft’s results. Equal weight gives every user one vote. These ranges measure sensitivity to the field.',[id,users,n,num('dpp','Dmg / pt'),num('player_mean_dpp','Equal weight'),col('drop_min','Dmg / pt range',r=>f(r.drop_min)+' – '+f(r.drop_max)),win,col('drop_win_min','Win range',r=>pct(r.drop_win_min)+' – '+pct(r.drop_win_max)),col('mixed_sides','Mixed teams'),col('vs_teammates','vs team / pt',r=>sign(r.vs_teammates))]]]
+ ['players','Each range removes one user at a time from that aircraft’s results. Equal weight gives every user one vote. These ranges measure sensitivity to the field.',[id,users,n,num('dpp','Dmg / pt'),num('player_mean_dpp','Equal weight'),col('drop_min','Dmg / pt range',r=>f(r.drop_min)+' – '+f(r.drop_max)),win,col('drop_win_min','Win range',r=>pct(r.drop_win_min)+' – '+pct(r.drop_win_max)),col('mixed_sides','Mixed teams'),col('vs_teammates','vs team / pt',r=>sign(r.vs_teammates))]],
+ ['points_damaged_pp','Damaged credits the fraction of maximum HP removed times the target cost, even for survivors. Destroyed splits the cost of each destroyed target among enemy attackers in proportion to damage dealt. Both ratios divide credit by the loaded cost of the attacker, then average across copies. At 1.000, the aircraft earned its own cost. Both exclude friendly damage and overkill and include estimated Blockade flak. Enemy attackers received 5,570 of 5,581 destroyed points. The remaining 11 had no enemy contributor.',[id,users,n,num('cost','Cost',1),eff,num('points_damaged_pp','Pts damaged / pt',3),num('points_destroyed_pp','Pts destroyed / pt',3),wl,win]]]
  let [k,s,cols]=views[lens];$('subtitle').textContent=s
  table('rank',rows,cols,k,true,()=>{$('rank').querySelectorAll('[data-id]').forEach(b=>{b.onclick=()=>{chosen=b.dataset.id;detail();$('detail').scrollIntoView({block:'nearest'})}});detail()})
 }
